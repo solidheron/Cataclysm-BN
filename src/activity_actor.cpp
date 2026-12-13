@@ -412,7 +412,6 @@ void aim_activity_actor::finish( player_activity &act, Character &who )
     // re-enter aiming UI with same parameters
     std::unique_ptr<aim_activity_actor> aim_actor = std::make_unique<aim_activity_actor>();
     aim_actor->abort_if_no_targets = true;
-    aim_actor->keep_last_target = true;
     aim_actor->fake_weapon = std::move( this->fake_weapon );
     aim_actor->bp_cost_per_shot = this->bp_cost_per_shot;
     aim_actor->initial_view_offset = this->initial_view_offset;
@@ -2573,9 +2572,7 @@ void craft_activity_actor::do_turn( player_activity &act, Character &who )
     if( five_percent_steps > 0 ) {
         who.craft_skill_gain( *craft_item, five_percent_steps );
 
-        // Read the var each step: can_continue_craft clears it when the player selects a new charged tool
-        if( craft_item->get_var( "craft_tools_fully_prepaid", 0 ) != 1 &&
-            !who.craft_consume_tools( *craft_item, five_percent_steps, false ) ) {
+        if( !tools_prepaid && !who.craft_consume_tools( *craft_item, five_percent_steps, false ) ) {
             act.set_to_null();
             return;
         }
